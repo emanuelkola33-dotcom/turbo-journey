@@ -1,0 +1,51 @@
+ <!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <title>Këmbim valutore nga euro në lek</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f2f2;
+            text-align: center;
+            padding-top: 100px;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            display: inline-block;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        input, button {
+            padding: 10px;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Këmbim valutore nga euro në lek</h1>
+        <label for="euro">Shuma në Euro (€):</label><br>
+        <input type="number" id="euro" placeholder="Shkruaj shumën" step="0.01"><br>
+        <button onclick="konverto()">Konverto në Lekë</button>
+        <p id="rezultati"></p>
+    </div>
+
+    <script>
+        function konverto() {
+            const kursi = 96.80; // Kursi fiks (mund ta ndryshosh)
+            let euro = parseFloat(document.getElementById("euro").value);
+
+            if (isNaN(euro) || euro < 0) {
+                document.getElementById("rezultati").innerText = "Ju lutem vendosni një vlerë të vlefshme.";
+                return;
+            }
+
+            let leke = euro * kursi;
+            document.getElementById("rezultati").innerText = euro + " € = " + leke.toFixed(2) + " Lekë";
+        }
+    </script>
+</body>
+</html>
