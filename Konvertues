@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Konvertues Valutash → Lekë</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; padding: 24px; max-width:640px; margin:0 auto; }
+    h1 { font-size: 1.25rem; margin-bottom: 0.25rem; }
+    .card { border:1px solid #ddd; padding:16px; border-radius:8px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+    label { display:block; margin-top:12px; font-weight:600; }
+    input[type="number"], select { width:100%; padding:8px; margin-top:6px; box-sizing:border-box; font-size:1rem; }
+    button { margin-top:12px; padding:10px 14px; font-size:1rem; cursor:pointer; }
+    .result { margin-top:16px; padding:12px; background:#f7f7f7; border-radius:6px; }
+    .small { font-size:0.9rem; color:#555; }
+  </style>
+</head>
+<body>
+  <h1>Konverto valutat në Lekë (ALL)</h1>
+  <div class="card">
+    <p class="small">Zgjidh një valutë dhe fut shumën, pastaj shtyp "Konverto".</p>
+
+    <label for="currency">Valuta:</label>
+    <select id="currency">
+      <option value="EUR">EUR - Euro</option>
+      <option value="USD">USD - Dollar Amerikan</option>
+      <option value="CAD">CAD - Dollar Kanadez</option>
+      <option value="AUD">AUD - Dollar Australian</option>
+      <option value="NZD">NZD - Dollar Zelanda e Re</option>
+      <option value="GBP">GBP - Pound Britanik</option>
+      <option value="CHF">CHF - Franga Zviceriane</option>
+      <option value="SEK">SEK - Korona Suedeze</option>
+      <option value="DKK">DKK - Korona Daneze</option>
+      <option value="NOK">NOK - Korona Norvegjeze</option>
+      <option value="JPY">JPY - Jen Japonez</option>
+      <option value="CNY">CNY - Yuan Kinez</option>
+      <option value="TRY">TRY - Lira Turke</option>
+      <option value="HUF">HUF - Forint Hungarez</option>
+    </select>
+
+    <label for="amount">Shuma (në valutën e zgjedhur):</label>
+    <input id="amount" type="number" step="any" min="0" value="1">
+
+    <button id="convertBtn">Konverto</button>
+
+    <div class="result" id="result" aria-live="polite" style="display:none;">
+      <div id="output"></div>
+      <div class="small" id="rateInfo" style="margin-top:8px;"></div>
+    </div>
+
+    <p class="small" style="margin-top:10px;">
+      (Shënim: kursi merret nga exchangerate.host; kursi real në bankë mund të ndryshojë për shkak të komisioneve.)
+    </p>
+  </div>
+
+  <script>
+    const currencyEl = document.getElementById('currency');
+    const amountEl = document.getElementById('amount');
+    const btn = document.getElementById('convertBtn');
+    const outputEl = document.getElementById('output');
+    const rateInfoEl = document.getElementById('rateInfo');
+    const resultBox = document.getElementById('result');
+
+    async function convert() {
+      const from = currencyEl.value.trim();
+      const amount = parseFloat(amountEl.value);
+
+      if (!from || isNaN(amount) || amount <= 0) {
+        alert('Futni një shumë të vlefshme.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Po konvertohet...';
+
+      try {
+        const url = `https://api.exchangerate.host/convert?from=${encodeURIComponent(from)}&to=ALL&amount=${encodeURIComponent(amount)}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Gabim rrjeti: ' + res.status);
+        const data = await res.json();
+
+        let converted, rate;
+        if (data.result != null && data.info && data.info.rate) {
+          converted = data.result;
+          rate = data.info.rate; 
+        } else {
+          throw new Error('Përgjigje e paparashikuar nga API.');
+        }
+
+        outputEl.innerHTML = `<strong>${amount.toLocaleString()} ${from}</strong> = <strong>${converted.toLocaleString(undefined,{maximumFractionDigits:2})} ALL</strong>`;
+        rateInfoEl.textContent = `Kursi: 1 ${from} = ${rate.toLocaleString(undefined,{maximumFractionDigits:6})} ALL (sipas exchangerate.host).`;
+        resultBox.style.display = 'block';
+
+      } catch (err) {
+        console.error(err);
+        alert('Ndodhi një problem gjatë marrjes së kursit: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Konverto';
+      }
+    }
+
+    btn.addEventListener('click', convert);
+  </script>
+</body>
+</html>
